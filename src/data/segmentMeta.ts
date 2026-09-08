@@ -560,14 +560,23 @@ export const segmentClassifications: SegmentClassification[] = [
       'IN-BANGALORE',
       'IN-VELLORE',
       'IN-CHENNAI',
+      'IN-TIRUCHIRAPPALLI',
+      'IN-MADURAI',
+      'IN-RAMESWARAM',
+      'LK-TALAIMANNAR',
+      'LK-MANNAR',
+      'LK-ANURADHAPURA',
+      'LK-KANDY',
     ],
-    // points = [0=デリー, 1=ダウサ … 20=チェンナイ, 21=コロンボ](経由地20)。
-    // 海はポーク海峡の [20,21] のみ。旧 [[5,6]] は経由地を密化する前の古い添字
-    // ([origin,1=Agra,2=Mumbai,3=Hyderabad,4=Bangalore,5=Chennai,6=Colombo])が
-    // 残ったもので、実際にはビルワーラ→ウダイプル(内陸の陸路)を海として直線に
-    // していた。
-    seaSegments: [[20, 21]],
-    notes: 'デリー→ジャイプル→ムンバイ→ハイデラバード→バンガロール→チェンナイ→[ポーク海峡]→コロンボ',
+    // points = [0=デリー, 1=ダウサ … 20=チェンナイ, 21=ティルチラーパッリ,
+    // 22=マドゥライ, 23=ラーメシュワラム, 24=タライマンナル, 25=マンナル,
+    // 26=アヌラーダプラ, 27=キャンディ, 28=コロンボ](経由地27)。
+    // 海は真のポーク海峡 [23,24](ラーメシュワラム→タライマンナル、~42km)のみ。
+    // 旧 [[20,21]] はチェンナイ→コロンボを686km直線の海としていた
+    // (スリランカ国内の経由地が皆無だった旧版の名残)。
+    seaSegments: [[23, 24]],
+    notes:
+      'デリー→ジャイプル→ムンバイ→ハイデラバード→バンガロール→チェンナイ→マドゥライ→ラーメシュワラム→[ポーク海峡]→タライマンナル→アヌラーダプラ→キャンディ→コロンボ',
   },
   {
     fromCapitalId: 'LK',
@@ -593,7 +602,7 @@ export const segmentClassifications: SegmentClassification[] = [
       'PK-GUJRANWALA',
       'PK-JHELUM',
     ],
-    // [origin=Male, 1=Karachi, 2=Multan, 3=Lahore, 4=Islamabad]
+    // [0]=マレ(起点) → [1]=カラチ(最初の経由地) のみ海。以降は全部陸。
     seaSegments: [[0, 1]],
     notes: 'マレ→[アラビア海]→カラチ→ムルターン→ラホール→イスラマバード',
   },
