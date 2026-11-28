@@ -1,7 +1,7 @@
 /// <reference types="google.maps" />
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGame } from '../../hooks/useGame';
-import { cities, segmentClassifications } from '../../data';
+import { cities, segmentClassifications, findSegmentClassification, routeData as staticRoute } from '../../data';
 import { getRoadPolyline } from '../../services/directions';
 import { getManualLegPath } from '../../data/manualLegPaths';
 import { chunkRanges, seaSetFor } from '../../services/routeChunks';
@@ -178,6 +178,32 @@ const TYPE_COLORS: Record<string, string> = {
 };
 
 let scriptLoadingPromise: Promise<void> | null = null;
+
+/**
+ * Segment classifications in ROUTE order: entry i is the segment from
+ * routeData.capitals[i] to capitals[i + 1] — the same index space as
+ * Square.segmentIndex.
+ *
+ * segmentClassifications itself is in authoring order (batches; Africa was
+ * appended last), which diverges from capitals.ts order from EG→LY onward
+ * (145 of 192 entries). Indexing it by segmentIndex loaded Russia/Europe
+ * while the player was in Algeria → no route line, no auto-center.
+ * Always look segments up by their capital pair.
+ */
+const segsInRouteOrder = staticRoute.capitals
+  .slice(0, -1)
+  .map((cap, i) => findSegmentClassification(cap.id, staticRoute.capitals[i + 1].id));
+
+function segmentsAround(segIdx: number, behind: number, ahead: number) {
+  const out: typeof segmentClassifications = [];
+  const start = Math.max(0, segIdx - behind);
+  const end = Math.min(segsInRouteOrder.length - 1, segIdx + ahead);
+  for (let i = start; i <= end; i++) {
+    const seg = segsInRouteOrder[i];
+    if (seg) out.push(seg);
+  }
+  return out;
+}
 
 function loadGoogleMapsScript(apiKey: string): Promise<void> {
   if (typeof window === 'undefined') return Promise.reject('no window');
@@ -386,15 +412,11 @@ export function MapView() {
     // classified ones from the Middle East.
     const SEGMENTS_BEHIND = 3;
     const SEGMENTS_AHEAD = 5;
-    const totalSegs = segmentClassifications.length;
-    const currentSegIdx = currentSquare.segmentIndex;
-    const startIdx = Math.max(0, currentSegIdx - SEGMENTS_BEHIND);
-    const endIdx = Math.min(totalSegs - 1, currentSegIdx + SEGMENTS_AHEAD);
-    const visibleSegs: typeof segmentClassifications = [];
-    for (let idx = startIdx; idx <= endIdx; idx++) {
-      const seg = segmentClassifications[idx];
-      if (seg) visibleSegs.push(seg);
-    }
+    const visibleSegs = segmentsAround(
+      currentSquare.segmentIndex,
+      SEGMENTS_BEHIND,
+      SEGMENTS_AHEAD,
+    );
 
     // Helper: distance between two latlng in km (haversine).
     const kmBetween = (a: LL, b: LL): number => {
@@ -932,14 +954,13 @@ export function MapView() {
 
     const SEGMENTS_BEHIND = 3;
     const SEGMENTS_AHEAD = 5;
-    const totalSegs = segmentClassifications.length;
-    const currentSegIdx = currentSquare.segmentIndex;
-    const startIdx = Math.max(0, currentSegIdx - SEGMENTS_BEHIND);
-    const endIdx = Math.min(totalSegs - 1, currentSegIdx + SEGMENTS_AHEAD);
     const wantIds = new Set<string>();
-    for (let idx = startIdx; idx <= endIdx; idx++) {
-      const seg = segmentClassifications[idx];
-      for (const cid of seg?.waypointCityIds ?? []) wantIds.add(cid);
+    for (const seg of segmentsAround(
+      currentSquare.segmentIndex,
+      SEGMENTS_BEHIND,
+      SEGMENTS_AHEAD,
+    )) {
+      for (const cid of seg.waypointCityIds ?? []) wantIds.add(cid);
     }
     const wanted = cities.filter((c) => wantIds.has(c.id));
 
@@ -1135,7 +1156,12 @@ export function MapView() {
       });
       markerIdxRef.current = targetIdx >= 0 ? targetIdx : null;
       builtIdentityRef.current = built;
-      if (!initialCenterDoneRef.current && built) {
+      // Only when the marker is actually ON the road (targetIdx >= 0). While
+      // the window is still loading the path may not reach the player yet,
+      // targetPos is the raw great-circle fallback, and latching the flag on
+      // it left the map parked km away from the marker after it snapped onto
+      // the road a moment later (observed: cold start at km 99,547).
+      if (!initialCenterDoneRef.current && targetIdx >= 0) {
         mapRef.current.panTo(targetPos);
         initialCenterDoneRef.current = true;
       }
@@ -1217,7 +1243,8 @@ export function MapView() {
     }
 
     // First-render center alignment (route just loaded): pan to the marker.
-    if (!initialCenterDoneRef.current && built && mapRef.current) {
+    // Same rule as above: wait until the marker is placed on the road.
+    if (!initialCenterDoneRef.current && targetIdx >= 0 && mapRef.current) {
       mapRef.current.panTo(targetPos);
       initialCenterDoneRef.current = true;
     }
