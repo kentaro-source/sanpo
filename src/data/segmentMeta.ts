@@ -916,18 +916,6 @@ export const segmentClassifications: SegmentClassification[] = [
     seaSegments: [[1, 2]], // TABRIZ → Cairo: 3,000 km, fantasy
     notes: 'バクー→タブリーズ→[~3,000km 中東上空]→カイロ',
   },
-  // West Africa → Russia: pure ocean/continent overflight, no real route.
-  // Used to anchor on CV-MINDELO, but that city is CV→ST's own waypoint
-  // (Cape Verde, already visited earlier in the route) — reusing it here
-  // overwrote its km and made CV→ST's own chain look reversed. Removed;
-  // this leg was already explicitly a fantasy overflight either way.
-  {
-    fromCapitalId: 'ST',
-    toCapitalId: 'RU',
-    routeType: 'mixed',
-    seaSegments: [[0, 1]], // Direct — the whole leg is over water/air.
-    notes: 'サントメ→[~5,600km 大西洋・欧州上空]→モスクワ(直行)',
-  },
 
   // ===== Batch 4: Eastern + Southern Europe (RU → GR), 10 segments =====
   // Drives the player from Moscow through the Baltics, Belarus/Ukraine,
@@ -2363,262 +2351,468 @@ export const segmentClassifications: SegmentClassification[] = [
       'ラバト→カサブランカ→サフィ→エッサウィラ→アガディール→グルミム→タンタン→タルファヤ→ラユーン→ブジュドゥール→[西サハラ砂漠]→ダフラ→[国境]→ヌアディブー→シャミ→ヌアクショット',
   },
 
-  // Nouakchott → Bamako along the "Road of Hope" (Route de l'Espoir),
-  // a single ENE Sahel corridor. The old routing detoured ~440 km
-  // NORTH to Atar (Adrar desert), then ran SE to Néma and BACK west
-  // to Ayoun — a zigzag. Now monotonic W→E→S: Ayoun then Néma (both
-  // on the corridor) then south into Mali. Atar (northern outlier)
-  // dropped from the path.
+  // ===== Africa (2026-12 reorder): MR → 西アフリカ沿岸 → 内陸 → 中部 → 南部 → 東部 → SD → RU =====
+
   {
     fromCapitalId: 'MR',
+    toCapitalId: 'CV',
+    routeType: 'mixed',
+    waypointCityIds: [
+      'CV-ESPARGOS', // エスパルゴス
+      'CV-SALREI', // サル・レイ
+    ],
+    seaSegments: [[0, 1], [1, 2], [2, 3]],
+    notes: 'ヌアクショット→[海路]→エスパルゴス→[海路]→サル・レイ→[海路]→プライア',
+  },
+
+  {
+    fromCapitalId: 'CV',
+    toCapitalId: 'SN',
+    routeType: 'mixed',
+    seaSegments: [[0, 1]],
+    notes: 'プライア→[大西洋 ~620km]→ダカール',
+  },
+
+  {
+    fromCapitalId: 'SN',
+    toCapitalId: 'GM',
+    routeType: 'land',
+    waypointCityIds: [
+      'SN-MBOUR', // ンブール
+      'SN-KAOLACK', // カオラック
+    ],
+    notes: 'ダカール→ンブール→カオラック→バンジュール',
+  },
+
+  {
+    fromCapitalId: 'GM',
+    toCapitalId: 'GW',
+    routeType: 'land',
+    waypointCityIds: [
+      'GM-BRIKAMA', // ブリカマ
+      'SN-ZIGUINCHOR', // ジガンショール
+    ],
+    notes: 'バンジュール→ブリカマ→ジガンショール→ビサウ',
+  },
+
+  {
+    fromCapitalId: 'GW',
+    toCapitalId: 'GN',
+    routeType: 'land',
+    waypointCityIds: [
+      'GW-BAFATA', // バファタ
+      'GW-GABU', // ガブ
+      'GN-QUEBO', // ケボ
+      'GN-BOKE', // ボケ
+      'GN-BOFFA', // ボファ
+    ],
+    notes: 'ビサウ→バファタ→ガブ→ケボ→[国境]→ボケ→ボファ→コナクリ',
+  },
+
+  {
+    fromCapitalId: 'GN',
+    toCapitalId: 'SL',
+    routeType: 'land',
+    notes: 'コナクリ→[国境 ~330km]→フリータウン',
+  },
+
+  {
+    fromCapitalId: 'SL',
+    toCapitalId: 'LR',
+    routeType: 'land',
+    waypointCityIds: [
+      'SL-MOYAMBA', // モヤンバ
+      'SL-BO', // ボ
+      'SL-PUJEHUN', // プジェフン
+      'SL-ZIMMI', // ジミ
+      'LR-TUBMANBURG', // タブマンバーグ
+    ],
+    notes: 'フリータウン→モヤンバ→ボー→プジェフン→ジミ→[国境・マノ川]→タブマンバーグ→モンロビア',
+  },
+
+  {
+    fromCapitalId: 'LR',
+    toCapitalId: 'CI',
+    routeType: 'land',
+    waypointCityIds: [
+      'LR-KAKATA', // カカタ
+      'LR-GBARNGA', // グバンガ
+      'LR-GANTA', // ガンタ
+      'CI-DANANE', // ダナネ
+      'CI-MAN', // マン
+      'CI-DUEKOUE', // デュエクエ
+      'CI-DALOA', // ダロア
+    ],
+    notes: 'モンロビア→カカタ→グバンガ→ガンタ→ダナネ→マン→デュエクエ→ダロア→ヤムスクロ',
+  },
+
+  {
+    fromCapitalId: 'CI',
     toCapitalId: 'ML',
     routeType: 'land',
     waypointCityIds: [
-      'MR-BOUTILIMIT',     // ~150 km — イスラム学問の町
-      'MR-ALEG',           // ~140 km — ブラクナ地方の中心
-      'MR-GUEROU',         // ~210 km
-      'MR-KIFFA',          // ~60 km — アサバ地方の主都
-      'MR-AYOUNELATROUS',  // ~195 km along the Road of Hope
-      'MR-TIMBEDRA',       // ~160 km
-      'MR-NEMA',           // ~100 km, last MR town
-      'ML-NARA',           // ~160 km, MR-ML border
-      'ML-KOLOKANI',       // ~185 km
-      // Kolokani → Bamako ~105 km
+      'CI-BOUAKE', // ブアケ
+      'CI-KATIOLA', // カティオラ
+      'CI-KORHOGO', // コルホゴ
+      'CI-BOUNDIALI', // ブンジアリ
+      'CI-ODIENNE', // オジエンネ
+      'ML-BOUGOUNI', // ブグニ
     ],
-    notes: 'ヌアクショット→ブティリミット→アレグ→ゲル→キファ→アユン・エル・アトロウス→ティンベドラ→ネマ→[国境]→ナラ→コロカニ→バマコ',
+    notes: 'ヤムスクロ→ブアケ→カティオラ→コルホゴ→ブンジアリ→オジエンネ→ブグニ→バマコ',
   },
 
-  // Bamako → Niamey via Mopti + Timbuktu + Gao on the Niger River.
   {
     fromCapitalId: 'ML',
+    toCapitalId: 'BF',
+    routeType: 'land',
+    waypointCityIds: [
+      'ML-FANA', // ファナ
+      'ML-SEGOU', // セグー
+      'ML-BLA', // ブラ
+      'ML-KOUTIALA', // クティアラ
+      'BF-BOBODIOULASSO', // ボボ・ディウラッソ
+      'BF-HOUNDE', // ウンデ
+      'BF-BOROMO', // ボロモ
+      'BF-KOUDOUGOU', // クドゥグ
+    ],
+    notes: 'バマコ→ファナ→セグー→ブラ→クティアラ→ボボ・ディウラッソ→ウンデ→ボロモ→クドゥグ→ワガドゥグー',
+  },
+
+  {
+    fromCapitalId: 'BF',
     toCapitalId: 'NE',
     routeType: 'land',
     waypointCityIds: [
-      'ML-FANA',      // ~120 km from Bamako
-      'ML-SEGOU',     // ~115 km — バンバラ王国旧都
-      'ML-SAN',       // ~155 km — 内陸デルタの町
-      'ML-MOPTI',     // ~155 km — ニジェール川の港
-      'ML-TIMBUKTU',  // ~310 km (北部マリ紛争地、Driving fallback)
-      'ML-GAO',       // ~390 km (北部マリ紛争地、Driving fallback)
-      'NE-TILLABERI', // ~290 km, ML-NE 三国国境地帯 (Driving fallback)
-      // Tillabéri → Niamey ~100 km
+      'BF-KOUPELA', // クペラ
+      'BF-FADANGOURMA', // ファダ・ングルマ
+      'BF-KANTCHARI', // カンチャリ
+      'NE-TORODI', // トロディ
     ],
-    notes:
-      'バマコ→ファナ→セグー→サン→モプティ→[北部マリ]→トンブクトゥ→ガオ→[国境]→ティラベリ→ニアメ',
+    notes: 'ワガドゥグー→クペラ→ファダ・ングルマ→カンチャリ→トロディ→ニアメ',
   },
 
-  // Niamey → N'Djamena via Tahoua + Zinder + Agadez (Trans-Sahara Highway 1).
   {
     fromCapitalId: 'NE',
+    toCapitalId: 'GH',
+    routeType: 'land',
+    waypointCityIds: [
+      'NE-DOSSO', // ドッソ
+      'BJ-MALANVILLE', // マランヴィル
+      'BJ-KANDI', // カンディ
+      'BJ-PARAKOU', // パラクー
+      'BJ-DJOUGOU', // ジュグー
+      'TG-KARA', // カラ
+      'TG-SOKODE', // ソコデ
+      'TG-ATAKPAME', // アタクパメ
+      'TG-KPALIME', // パリメ
+      'GH-HO', // ホー
+    ],
+    notes: 'ニアメ→ドッソ→マランヴィル→カンディ→パラクー→ジュグー→カラ→ソコデ→アタクパメ→パリメ→ホー→アクラ',
+  },
+
+  {
+    fromCapitalId: 'GH',
+    toCapitalId: 'TG',
+    routeType: 'land',
+    notes: 'アクラ→[国境 ~190km]→ロメ',
+  },
+
+  {
+    fromCapitalId: 'TG',
+    toCapitalId: 'BJ',
+    routeType: 'land',
+    notes: 'ロメ→[国境 ~140km]→ポルトノボ',
+  },
+
+  {
+    fromCapitalId: 'BJ',
+    toCapitalId: 'NG',
+    routeType: 'land',
+    waypointCityIds: [
+      'NG-LAGOS', // ラゴス
+      'NG-IBADAN', // イバダン
+      'NG-OGBOMOSHO', // オグボモショ
+      'NG-ILORIN', // イロリン
+      'NG-EGBE', // エグベ
+      'NG-LOKOJA', // ロコジャ
+    ],
+    notes: 'ポルトノボ→[国境]→ラゴス→イバダン→オグボモショ→イロリン→エグベ→ロコジャ→アブジャ',
+  },
+
+  {
+    fromCapitalId: 'NG',
     toCapitalId: 'TD',
     routeType: 'land',
     waypointCityIds: [
-      'NE-FILINGUE',     // ~140 km from Niamey
-      'NE-ZINDERTAHOUA', // ~215 km — タウア
-      'NE-AGADEZ',       // ~370 km north into the Aïr massif (サハラ砂漠 leg)
-      'NE-ZINDER',       // ~370 km southeast (サハラ砂漠 leg)
-      'NE-GOURE',        // ~140 km — チャド湖方面の町
-      'NE-DIFFA',        // ~255 km — チャド湖西方の州都
-      'TD-BOL',          // ~310 km, NE-TD border (チャド湖周辺、Driving fallback)
-      'TD-MAO',          // ~75 km — カネム地方の中心
-      // Mao → N'Djamena ~250 km (Driving fallback)
+      'NG-AKWANGA', // アクワンガ
+      'NG-JOS', // ジョス
+      'NG-BAUCHI', // バウチ
+      'NG-GOMBE', // ゴンベ
+      'NG-BIU', // ビウ
+      'NG-MAIDUGURI', // マイドゥグリ
+      'NG-GAMBORU', // ガンボル
     ],
-    notes:
-      'ニアメ→フィランゲ→タウア→[アイル砂漠]→アガデス→ザンデール→グレ→ディファ→[国境・チャド湖]→ボル→マオ→ンジャメナ',
+    notes: 'アブジャ→アクワンガ→ジョス→バウチ→ゴンベ→ビウ→マイドゥグリ→ガンボル→ンジャメナ',
   },
 
-  // N'Djamena → Khartoum via Faya-Largeau + El Fasher + El Obeid.
   {
     fromCapitalId: 'TD',
-    toCapitalId: 'SD',
+    toCapitalId: 'CF',
     routeType: 'land',
     waypointCityIds: [
-      'TD-FAYALARGEAU',  // ~830 km north into Sahara (Driving fallback)
-      'SD-ELFASHER',     // ~720 km southeast, TD-SD border (Driving fallback)
-      'SD-ELOBEID',      // ~510 km (Driving fallback)
-      // El Obeid → Khartoum ~430 km (Driving fallback)
+      'TD-BONGOR', // ボンゴール
+      'TD-KELO', // ケロ
+      'TD-MOUNDOU', // ムンドゥ
+      'TD-GORE', // ゴレ
+      'CF-PAOUA', // パウア
+      'CF-BOZOUM', // ボズム
+      'CF-BOSSEMBELE', // ボッセンベレ
     ],
-    notes:
-      'ンジャメナ→ファヤ・ラルジョ→[国境]→エルファーシル→エルオベイド→ハルツーム',
+    notes: 'ンジャメナ→ボンゴール→ケロ→ムンドゥ→ゴレ→パウア→ボズム→ボッセンベレ→バンギ',
   },
 
-  // Khartoum → Juba down the White Nile corridor (~31°E), monotonic
-  // south. The old routing went El Obeid → Wau (far SW, Bahr el
-  // Ghazal) → Malakal (NE on the Nile) — a W→E zigzag off the
-  // corridor. Wau (western outlier) dropped; the natural line is
-  // El Obeid → Malakal → Juba along the river.
   {
-    fromCapitalId: 'SD',
-    toCapitalId: 'SS',
+    fromCapitalId: 'CF',
+    toCapitalId: 'CM',
     routeType: 'land',
     waypointCityIds: [
-      'SD-KOSTI',    // ~260 km — 白ナイルの河港
-      'SS-RENK',     // ~360 km, SD-SS border (白ナイル沿い)
-      'SS-MELUT',    // ~150 km — 油田地帯
-      'SS-MALAKAL',  // ~130 km S on the White Nile
-      'SS-BOR',      // ~370 km S through the Sudd (湿地、Driving fallback)
-      // Bor → Juba ~150 km
+      'CF-MBAIKI', // ンバイキ
+      'CF-BODA', // ボダ
+      'CF-CARNOT', // カルノー
+      'CF-BERBERATI', // ベルベラティ
+      'CM-BATOURI', // バトゥリ
+      'CM-BERTOUA', // ベルトゥア
+      'CM-ABONGMBANG', // アボン・ンバン
+      'CM-AYOS', // アヨス
     ],
-    notes: 'ハルツーム→コスティ→エルオベイド→[国境]→レンク→メルト→マラカル→[スッド湿地]→ボル→ジュバ（白ナイル回廊）',
+    notes: 'バンギ→ンバイキ→ボダ→カルノ→ベルベラティ→[国境]→バトゥリ→ベルトゥア→アボン・ンバン→アヨス→ヤウンデ',
   },
 
-  // Juba → Asmara via Aksum + Mekele + Massawa.
   {
-    fromCapitalId: 'SS',
-    toCapitalId: 'ER',
-    routeType: 'land',
+    fromCapitalId: 'CM',
+    toCapitalId: 'GQ',
+    routeType: 'mixed',
     waypointCityIds: [
-      'ET-GAMBELA',   // ~503 km from Juba (remote roadless SS border, fallback straight)
-      'ET-GORE',      // ~105 km — 西部高原への登り
-      'ET-BEDELE',    // ~95 km — ビール醸造の町
-      'ET-NEKEMTE',   // ~75 km — 西ウェレガの中心
-      'ET-INJIBARA',  // ~210 km — アウィ高地
-      'ET-BAHIRDAR',  // ~85 km — タナ湖畔
-      'ET-GONDAR',    // ~110 km — 世界遺産の古都
-      'ET-SEKOTA',    // ~170 km — ワグ・ヒムラの山岳
-      'ET-MEKELE',    // ~110 km — ティグライ高原
-      'ET-AKSUM',     // ~110 km (Driving fallback)
-      'ER-MASSAWA',   // ~180 km, ET-ER border (Driving fallback)
-      // Massawa → Asmara ~65 km (steep escarpment road)
+      'CM-DOUALA', // ドゥアラ
     ],
-    notes: 'ジュバ→[エチオピア低地]→ガンベラ→ゴレ→ベデレ→ネケムテ→インジバラ→バハルダル→ゴンダール→セコタ→メケレ→アクスム→[国境]→マッサワ→アスマラ',
+    seaSegments: [[1, 2]],
+    notes: 'ヤウンデ→ドゥアラ→[ギニア湾]→マラボ',
   },
 
-  // Asmara → Djibouti down the Eritrean Red Sea coast via Massawa and
-  // Assab. The Tio→Assab stretch is empty Danakil desert coast with no
-  // real town — left as one long desert leg.
   {
-    fromCapitalId: 'ER',
-    toCapitalId: 'DJ',
-    routeType: 'land',
+    fromCapitalId: 'GQ',
+    toCapitalId: 'ST',
+    routeType: 'mixed',
     waypointCityIds: [
-      'ER-TIO',      // ~190 km — ダナキル海岸
-      'ER-ASSAB',    // ~270 km — ダナキル砂漠海岸 (砂漠 leg)
-      // Assab → Djibouti ~165 km, ER-DJ border
+      'ST-SANTOANTONIO', // サント・アントニオ
     ],
-    notes: 'アスマラ→マッサワ→ティオ→[ダナキル砂漠]→アッサブ→[国境]→ジブチ',
+    seaSegments: [[0, 1], [1, 2]],
+    notes: 'マラボ→[海路]→サント・アントニオ→[海路]→サントメ',
   },
 
   {
-    fromCapitalId: 'DJ',
-    toCapitalId: 'ET',
-    routeType: 'land',
-    waypointCityIds: [
-      'ET-AYSHA',     // ~110 km, DJ-ET border — 鉄道沿いの町
-      'ET-DIREDAWA',  // ~150 km — 東部の商都
-      'ET-AWASH',     // ~200 km — アワッシュ渓谷
-      'ET-ADAMA',     // ~110 km — ナズレト
-      // Adama → Addis Ababa ~80 km
-    ],
-    notes: 'ジブチ→[国境]→アイシャ→ディレダワ→アワッシュ→アダマ→アディスアベバ',
-  },
-
-  // Addis Ababa → Mogadishu via Dire Dawa (passed) → Kismayo coast.
-  {
-    fromCapitalId: 'ET',
-    toCapitalId: 'SO',
-    routeType: 'land',
-    // Adama/Dire Dawa already walked on DJ→ET (arriving Addis Ababa via
-    // Aysha→Dire Dawa→Awash→Adama); re-listing them here overwrote their km.
-    waypointCityIds: [
-      'ET-MIESO',      // ~185 km from Addis Ababa — アワッシュ渓谷東縁
-      'ET-HARAR',      // ~45 km — 世界遺産の城壁都市
-      'ET-JIJIGA',     // ~75 km — ソマリ州都
-      'ET-DEGEHABUR',  // ~150 km — オガデン
-      'ET-KEBRIDEHAR', // ~180 km — オガデン砂漠
-      'ET-GODE',       // ~125 km — シェベリ川
-      'SO-KISMAYO',    // ~710 km, ET-SO ソマリア内陸 (紛争・無道、fallback straight)
-      // Kismayo → Mogadishu ~410 km, ソマリア内陸海岸 (紛争、fallback straight)
-    ],
-    notes: 'アディスアベバ→アダマ→ミエソ→ディレダワ→ハラール→ジジガ→デゲハブール→ケブリダハル→ゴデ→[国境・ソマリア内陸]→キスマヨ→モガディシュ',
-  },
-
-  // Mogadishu → Nairobi via Garissa + Marsabit (Driving fallback through arid NE Kenya).
-  {
-    fromCapitalId: 'SO',
-    toCapitalId: 'KE',
-    routeType: 'land',
-    waypointCityIds: [
-      'KE-GARISSA',  // ~690 km from Mogadishu, SO-KE ソマリア内陸 (紛争・無道、fallback straight)
-      'KE-MWINGI',   // ~185 km — 東部キツイ郡
-      'KE-THIKA',    // ~110 km — ナイロビ近郊
-      // Thika → Nairobi ~40 km
-    ],
-    notes: 'モガディシュ→[国境・ソマリア内陸]→ガリッサ→ムウィンギ→ティカ→ナイロビ',
-  },
-
-  // Nairobi → Kampala via the Rift Valley (Nakuru → Eldoret) and the
-  // Malaba/Busia border, then Jinja on the Nile.
-  {
-    fromCapitalId: 'KE',
-    toCapitalId: 'UG',
-    routeType: 'land',
-    waypointCityIds: [
-      'KE-NAKURU',   // ~140 km — リフトバレー
-      'KE-ELDORET',  // ~130 km — 高地の町
-      'KE-WEBUYE',   // ~55 km — 西ケニア
-      'UG-JINJA',    // ~175 km, KE-UG border — ナイル源流
-      // Jinja → Kampala ~70 km
-    ],
-    notes: 'ナイロビ→ナクル→エルドレット→ウェブイエ→[国境]→ジンジャ→カンパラ',
-  },
-
-  // Kampala → Kigali via Masaka → Mbarara → Kabale and the Gatuna/Katuna border.
-  {
-    fromCapitalId: 'UG',
-    toCapitalId: 'RW',
-    routeType: 'land',
-    waypointCityIds: [
-      'UG-MASAKA',   // ~120 km — ヴィクトリア湖西岸
-      'UG-MBARARA',  // ~125 km — 西部の商都
-      'UG-KABALE',   // ~105 km — 千の丘の高地
-      // Kabale → Kigali ~80 km, UG-RW border
-    ],
-    notes: 'カンパラ→マサカ→ムバララ→カバレ→[国境]→キガリ',
-  },
-
-  {
-    fromCapitalId: 'RW',
-    toCapitalId: 'BI',
-    routeType: 'land',
-    notes: 'キガリ→[国境 ~250km]→ブジュンブラ',
-  },
-
-  // Gitega → Dodoma across western Tanzania: Kigoma on Lake Tanganyika,
-  // then the Central Line corridor (Uvinza → Tabora → Singida).
-  {
-    fromCapitalId: 'BI',
-    toCapitalId: 'TZ',
-    routeType: 'land',
-    waypointCityIds: [
-      'TZ-KIGOMA',   // ~165 km, BI-TZ border — タンガニーカ湖港
-      'TZ-UVINZA',   // ~90 km — 製塩の町
-      'TZ-NGURUKA',  // ~75 km — 中央線鉄道
-      'TZ-KALIUA',   // ~80 km — タバコ栽培地
-      'TZ-TABORA',   // ~110 km — ウニャンウェジの中心
-      'TZ-NZEGA',    // ~100 km — 金鉱の町
-      'TZ-SINGIDA',  // ~185 km — 中央高原
-      'TZ-MANYONI',  // ~105 km — 鉄道の町
-      // Manyoni → Dodoma ~110 km
-    ],
-    notes: 'ギテガ→[国境]→キゴマ→ウヴィンザ→ングルカ→カリウア→タボラ→ンゼガ→シンギダ→マニョニ→ドドマ',
-  },
-
-  // Tanzania → Comoros → Madagascar → Mauritius → Seychelles — Indian Ocean.
-  {
-    fromCapitalId: 'TZ',
-    toCapitalId: 'KM',
+    fromCapitalId: 'ST',
+    toCapitalId: 'GA',
     routeType: 'mixed',
     seaSegments: [[0, 1]],
-    notes: 'ドドマ→[インド洋 ~1100km]→モロニ',
+    notes: 'サントメ→[海路]→リーブルビル',
   },
 
   {
-    fromCapitalId: 'KM',
+    fromCapitalId: 'GA',
+    toCapitalId: 'CG',
+    routeType: 'land',
+    waypointCityIds: [
+      'GA-KANGO', // カンゴ
+      'GA-BIFOUN', // ビフン
+      'GA-LAMBARENE', // ランバレネ
+      'GA-MOUILA', // ムイラ
+      'GA-NDENDE', // ンデンデ
+      'GA-TCHIBANGA', // チバンガ
+      'CG-DOLISIE', // ドリジ
+      'CG-LOUTETE', // ルテテ
+      'CG-MINDOULI', // ミンドゥリ
+    ],
+    notes: 'リーブルヴィル→カンゴ→ビフン→ランバレネ→ムイラ→ンデンデ→チバンガ→[国境・森林]→ドリジー→ルテテ→ミンドゥリ→ブラザビル',
+  },
+
+  {
+    fromCapitalId: 'CG',
+    toCapitalId: 'CD',
+    routeType: 'mixed',
+    seaSegments: [[0, 1]],
+    notes: 'ブラザビル→[コンゴ川フェリー ~10km]→キンシャサ',
+  },
+
+  {
+    fromCapitalId: 'CD',
+    toCapitalId: 'AO',
+    routeType: 'land',
+    waypointCityIds: [
+      'CD-KISANTU', // キサントゥ
+      'CD-MATADI', // マタディ
+      'AO-SOYO', // ソヨ
+      'AO-NZETO', // ンゼト
+    ],
+    notes: 'キンシャサ→キサントゥ→マタディ→[国境]→ソヨ→ンゼト→ルアンダ',
+  },
+
+  {
+    fromCapitalId: 'AO',
+    toCapitalId: 'NA',
+    routeType: 'land',
+    waypointCityIds: [
+      'AO-PORTOAMBOIM', // ポルト・アンボイン
+      'AO-SUMBE', // スンベ
+      'AO-LOBITO', // ロビト
+      'AO-BENGUELA', // ベンゲラ
+      'AO-QUILENGUES', // キレンゲス
+      'AO-LUBANGO', // ルバンゴ
+      'AO-CAHAMA', // カハマ
+      'AO-XANGONGO', // シャンゴンゴ
+      'AO-ONDJIVA', // オンジヴァ
+      'NA-ONDANGWA', // オンダングワ
+      'NA-OMUTHIYA', // オムティヤ
+      'NA-TSUMEB', // ツメブ
+      'NA-OTJIWARONGO', // オチワロンゴ
+      'NA-OMARURU', // オマルル
+      'NA-KARIBIB', // カリビブ
+      'NA-USAKOS', // ウサコス
+      'NA-SWAKOPMUND', // スワコプムント
+      'NA-WALVISBAY', // ウォルビスベイ
+    ],
+    notes: 'ルアンダ→ポルト・アンボイン→スンベ→ロビト→ベンゲラ→キレンゲス→ルバンゴ→カハマ→シャンゴンゴ→オンジヴァ→[国境]→オンダングワ→オムティヤ→ツメブ→オチワロンゴ→オマルル→カリビブ→ウサコス→スワコプムント→ウォルビスベイ→[ナミブ砂漠]→ウィントフック',
+  },
+
+  {
+    fromCapitalId: 'NA',
+    toCapitalId: 'BW',
+    routeType: 'land',
+    waypointCityIds: [
+      'NA-WITVLEI', // ウィットフライ
+      'NA-GOBABIS', // ゴバビス
+      'BW-MAMUNO', // マムノ
+      'BW-CHARLESHILL', // チャールズ・ヒル
+      'BW-GHANZI', // ガンジ
+      'BW-KANG', // カング
+      'BW-JWANENG', // ジュワネング
+    ],
+    notes: 'ウィントフック→ウィットフライ→ゴバビス→[国境]→マムノ→チャールズヒル→ガンジ→[カラハリ砂漠]→カング→ジュワネング→ハボロネ',
+  },
+
+  {
+    fromCapitalId: 'BW',
+    toCapitalId: 'ZA',
+    routeType: 'land',
+    waypointCityIds: [
+      'ZA-ZEERUST', // ジーラスト
+      'ZA-RUSTENBURG', // ラステンバーグ
+    ],
+    notes: 'ハボローネ→ジーラスト→ラステンバーグ→プレトリア',
+  },
+
+  {
+    fromCapitalId: 'ZA',
+    toCapitalId: 'LS',
+    routeType: 'land',
+    waypointCityIds: [
+      'ZA-JOHANNESBURG', // ヨハネスブルク
+      'ZA-KROONSTAD', // クルーンスタッド
+      'ZA-WINBURG', // ウィンバーグ
+    ],
+    notes: 'プレトリア→ヨハネスブルク→クルーンスタッド→ウィンバーグ→マセル',
+  },
+
+  {
+    fromCapitalId: 'LS',
+    toCapitalId: 'SZ',
+    routeType: 'land',
+    waypointCityIds: [
+      'ZA-FICKSBURG', // フィックスバーグ
+      'ZA-BETHLEHEM', // ベツレヘム
+      'ZA-HARRISMITH', // ハリスミス
+      'ZA-LADYSMITH', // レディスミス
+      'ZA-NEWCASTLE', // ニューカッスル
+    ],
+    notes: 'マセル→[国境]→フィックスバーグ→ベツレヘム→ハリスミス→レディスミス→ニューカッスル→ムババーネ',
+  },
+
+  {
+    fromCapitalId: 'SZ',
+    toCapitalId: 'MZ',
+    routeType: 'land',
+    waypointCityIds: [
+      'SZ-MANZINI', // マンジニ
+    ],
+    notes: 'ムババーネ→マンジニ→マプト',
+  },
+
+  {
+    fromCapitalId: 'MZ',
+    toCapitalId: 'ZW',
+    routeType: 'land',
+    waypointCityIds: [
+      'MZ-XAIXAI', // シャイシャイ
+      'MZ-MAXIXE', // マシシェ
+      'MZ-VILANKULO', // ヴィランクロ
+      'MZ-MAMBONE', // ノヴァ・マンボネ
+      'MZ-MUXUNGUE', // ムシュンゲ
+      'MZ-INCHOPE', // インショペ
+      'MZ-CHIMOIO', // シモイオ
+      'ZW-MUTARE', // ムタレ
+      'ZW-RUSAPE', // ルサペ
+      'ZW-MARONDERA', // マロンデラ
+    ],
+    notes: 'マプト→シャイシャイ→マシシェ→ヴィランクロ→ノヴァ・マンボネ→ムシュンゲ→インショペ→シモイオ→ムタレ→ルサペ→マロンデラ→ハラレ',
+  },
+
+  {
+    fromCapitalId: 'ZW',
+    toCapitalId: 'ZM',
+    routeType: 'land',
+    waypointCityIds: [
+      'ZW-CHINHOYI', // チノイ
+      'ZW-KAROI', // カロイ
+      'ZW-CHIRUNDU', // チルンドゥ
+      'ZM-KAFUE', // カフエ
+    ],
+    notes: 'ハラレ→チノイ→カロイ→チルンドゥ→[国境・ザンベジ橋]→カフエ→ルサカ',
+  },
+
+  {
+    fromCapitalId: 'ZM',
+    toCapitalId: 'MW',
+    routeType: 'land',
+    waypointCityIds: [
+      'ZM-CHONGWE', // チョングウェ
+      'ZM-LUANGWA', // ルアングワ
+      'ZM-NYIMBA', // ニンバ
+      'ZM-PETAUKE', // ペタウケ
+      'ZM-CHIPATA', // チパタ
+      'MW-MCHINJI', // ムチンジ
+    ],
+    notes: 'ルサカ→チョングウェ→ルアングワ→ニンバ→ペタウケ→チパタ→ムチンジ→[国境]→リロングウェ',
+  },
+
+  {
+    fromCapitalId: 'MW',
     toCapitalId: 'MG',
     routeType: 'mixed',
-    seaSegments: [[0, 1]],
-    notes: 'モロニ→[インド洋 ~520km]→アンタナナリボ',
+    waypointCityIds: [
+      'MW-DEDZA', // デザ
+      'MW-BALAKA', // バラカ
+      'MZ-MANDIMBA', // マンディンバ
+      'MZ-CUAMBA', // クアンバ
+      'MZ-MALEMA', // マレマ
+      'MZ-RIBAUE', // リバウエ
+      'MZ-NAMPULA', // ナンプラ
+      'MZ-NACALA', // ナカラ
+      'MG-MAHAJANGA', // マハジャンガ
+      'MG-MAEVATANANA', // マエヴァタナナ
+      'MG-ANKAZOBE', // アンカゾベ
+    ],
+    seaSegments: [[8, 9]],
+    notes: 'リロングウェ→デザ→バラカ→マンディンバ→クアンバ→マレマ→リバウエ→ナンプラ→ナカラ→[海路]→マハジャンガ→マエヴァタナナ→アンカゾベ→アンタナナリボ',
   },
 
   {
@@ -2639,476 +2833,181 @@ export const segmentClassifications: SegmentClassification[] = [
 
   {
     fromCapitalId: 'SC',
-    toCapitalId: 'MZ',
+    toCapitalId: 'KM',
     routeType: 'mixed',
     seaSegments: [[0, 1]],
-    notes: 'ヴィクトリア→[インド洋 ~3300km]→マプト',
-  },
-
-  // Maputo → Lilongwe up the EN1 coast (Xai-Xai → Maxixe → Vilankulo),
-  // then inland on the Beira corridor (Chimoio) and the Tete corridor
-  // (Catandica → Tete) before crossing into Malawi at Dedza.
-  {
-    fromCapitalId: 'MZ',
-    toCapitalId: 'MW',
-    routeType: 'land',
-    waypointCityIds: [
-      'MZ-XAIXAI',     // ~150 km — リンポポ河口
-      'MZ-MAXIXE',     // ~215 km — イニャンバネ湾
-      'MZ-VILANKULO',  // ~205 km — バザルト諸島の玄関
-      'MZ-MAMBONE',    // ~120 km — サベ川河口
-      'MZ-MUXUNGUE',   // ~125 km — EN1分岐
-      'MZ-INCHOPE',    // ~145 km — ベイラ回廊分岐
-      'MZ-CHIMOIO',    // ~45 km — マニカ州都
-      'MZ-CATANDICA',  // ~125 km — マニカ高地
-      'MZ-GURO',       // ~70 km — テテ回廊
-      'MZ-TETE',       // ~145 km — ザンベジ川の要衝
-      'MW-DEDZA',      // ~215 km, MZ-MW border — 陶器の高原町
-      // Dedza → Lilongwe ~75 km
-    ],
-    notes: 'マプト→シャイシャイ→マシシェ→ヴィランクロ→ノヴァ・マンボネ→ムシュンゲ→インショペ→シモイオ→カタンディカ→グロ→テテ→[国境]→デザ→リロングウェ',
-  },
-
-  // Lilongwe → Lusaka via Mchinji border → Chipata → the Great East Road
-  // (Petauke → Nyimba → Luangwa bridge) → Chongwe.
-  {
-    fromCapitalId: 'MW',
-    toCapitalId: 'ZM',
-    routeType: 'land',
-    waypointCityIds: [
-      'MW-MCHINJI',  // ~100 km, MW-ZM border
-      'ZM-CHIPATA',  // ~30 km — 東部州都
-      'ZM-PETAUKE',  // ~160 km — グレートイースト道
-      'ZM-NYIMBA',   // ~65 km
-      'ZM-LUANGWA',  // ~125 km — ルアングワ橋
-      'ZM-CHONGWE',  // ~190 km — ルサカ近郊
-      // Chongwe → Lusaka ~40 km
-    ],
-    notes: 'リロングウェ→[国境]→ムチンジ→チパタ→ペタウケ→ニンバ→ルアングワ→チョングウェ→ルサカ',
-  },
-
-  // Lusaka → Harare via Kafue → the Chirundu bridge over the Zambezi →
-  // Karoi → Chinhoyi.
-  {
-    fromCapitalId: 'ZM',
-    toCapitalId: 'ZW',
-    routeType: 'land',
-    waypointCityIds: [
-      'ZM-KAFUE',     // ~45 km — カフエ川
-      'ZW-CHIRUNDU',  // ~80 km, ZM-ZW border — ザンベジ橋
-      'ZW-KAROI',     // ~125 km
-      'ZW-CHINHOYI',  // ~80 km — マショナランド西
-      // Chinhoyi → Harare ~100 km
-    ],
-    notes: 'ルサカ→カフエ→[国境・ザンベジ橋]→チルンドゥ→カロイ→チノイ→ハラレ',
-  },
-
-  // Harare → Gaborone via Kadoma → Gweru → Bulawayo, then the
-  // Plumtree/Ramokgwebana border and the A1 (Francistown → Palapye).
-  {
-    fromCapitalId: 'ZW',
-    toCapitalId: 'BW',
-    routeType: 'land',
-    waypointCityIds: [
-      'ZW-KADOMA',       // ~130 km
-      'ZW-GWERU',        // ~125 km — ミッドランズ州都
-      'ZW-BULAWAYO',     // ~150 km — 第二の都市
-      'BW-FRANCISTOWN',  // ~160 km, ZW-BW border
-      'BW-PALAPYE',      // ~160 km — 中部の炭鉱町
-      'BW-MAHALAPYE',    // ~70 km
-      // Mahalapye → Gaborone ~190 km
-    ],
-    notes: 'ハラレ→カドマ→グウェル→ブラワヨ→[国境]→フランシスタウン→パラピエ→マハラピエ→ハボロネ',
-  },
-
-  // Gaborone → Windhoek across the Kalahari on the Trans-Kalahari Highway
-  // (Jwaneng → Kang → Ghanzi → Mamuno border → Gobabis), then out to the
-  // Atlantic at Walvis Bay. Kang→Ghanzi (~263 km) is empty central
-  // Kalahari with no town; Walvis Bay→Windhoek (~266 km) crosses the
-  // Namib Desert — both left as desert legs.
-  {
-    fromCapitalId: 'BW',
-    toCapitalId: 'NA',
-    routeType: 'land',
-    waypointCityIds: [
-      'BW-JWANENG',      // ~120 km — ダイヤモンド鉱山
-      'BW-KANG',         // ~220 km — カラハリの給油地
-      'BW-GHANZI',       // ~263 km — カラハリ中央 (砂漠 leg)
-      'BW-CHARLESHILL',  // ~155 km
-      'BW-MAMUNO',       // ~35 km, BW-NA border
-      'NA-WITVLEI',      // ~155 km
-      'NA-GOBABIS',      // ~50 km — 牧畜の中心
-      'NA-OKAHANDJA',    // ~215 km (Windhoek を経由)
-      'NA-KARIBIB',      // ~110 km
-      'NA-USAKOS',       // ~25 km
-      'NA-SWAKOPMUND',   // ~135 km — 大西洋岸の保養地
-      'NA-WALVISBAY',    // ~30 km — 大西洋の港
-      // Walvis Bay → Windhoek ~266 km (ナミブ砂漠 B2、砂漠 leg)
-    ],
-    notes: 'ハボロネ→ジュワネング→カング→[カラハリ砂漠]→ガンジ→チャールズヒル→[国境]→マムノ→ウィットフライ→ゴバビス→オカハンジャ→カリビブ→ウサコス→スワコプムント→ウォルビスベイ→[ナミブ砂漠]→ウィントフック',
-  },
-
-  // Windhoek → Pretoria down the B1 (Rehoboth → Mariental → Keetmanshoop),
-  // across the Orange at the Nakop/Vioolsdrif... actually the Ariamsvlei
-  // border to Upington, then Kuruman → Vryburg → Klerksdorp → Johannesburg.
-  {
-    fromCapitalId: 'NA',
-    toCapitalId: 'ZA',
-    routeType: 'land',
-    waypointCityIds: [
-      'NA-REHOBOTH',     // ~85 km
-      'NA-MARIENTAL',    // ~170 km
-      'NA-KEETMANSHOOP', // ~215 km — 南部の中心
-      'NA-GRUNAU',       // ~130 km
-      'NA-KARASBURG',    // ~50 km
-      'ZA-KEIMOES',      // ~230 km, NA-ZA border (オレンジ川沿い砂漠)
-      'ZA-UPINGTON',     // ~40 km — 北ケープの灌漑都市
-      'ZA-OLIFANTSHOEK', // ~155 km
-      'ZA-KURUMAN',      // ~90 km — 「カラハリの目」
-      'ZA-VRYBURG',      // ~140 km — 畜産の中心
-      'ZA-KLERKSDORP',   // ~195 km
-      'ZA-JOHANNESBURG', // ~155 km
-      // Johannesburg → Pretoria ~55 km
-    ],
-    notes: 'ウィントフック→レホボト→マリエンタル→キートマンスフープ→グリューナウ→カラスブルク→[国境]→ケイモス→アピントン→オリファンツフック→クルマン→フライブルフ→クラークスドルプ→ヨハネスブルク→プレトリア',
+    notes: 'ビクトリア→[海路]→モロニ',
   },
 
   {
-    fromCapitalId: 'ZA',
-    toCapitalId: 'SZ',
-    routeType: 'land',
-    waypointCityIds: [
-      'ZA-WITBANK',  // ~100 km — エムパランガ
-      'ZA-ERMELO',   // ~105 km — ハイベルトの分岐
-      // Ermelo → Mbabane ~120 km, ZA-SZ border
-    ],
-    notes: 'プレトリア→ウィットバンク→エルメロ→[国境]→ムババーネ',
-  },
-
-  // Mbabane → Maseru through KwaZulu-Natal / Free State: Newcastle →
-  // Ladysmith → Harrismith → Bethlehem → Ficksburg border.
-  {
-    fromCapitalId: 'SZ',
-    toCapitalId: 'LS',
-    routeType: 'land',
-    waypointCityIds: [
-      'ZA-NEWCASTLE',   // ~200 km
-      'ZA-LADYSMITH',   // ~90 km — ボーア戦争の町
-      'ZA-HARRISMITH',  // ~70 km
-      'ZA-BETHLEHEM',   // ~80 km — 東フリーステート
-      'ZA-FICKSBURG',   // ~70 km, ZA-LS border (チェリーの町)
-      // Ficksburg → Maseru ~70 km
-    ],
-    notes: 'ムババーネ→ニューカッスル→レディスミス→ハリスミス→ベツレヘム→フィックスバーグ→[国境]→マセル',
-  },
-
-  // Lesotho → Angola — south to Cape Town via Bloemfontein and the N1
-  // Karoo (Colesberg → Beaufort West → Worcester), then the long
-  // ~2,800 km Atlantic/Namib-coast hop up to Luanda (no road, sea/desert).
-  {
-    fromCapitalId: 'LS',
-    toCapitalId: 'AO',
+    fromCapitalId: 'KM',
+    toCapitalId: 'TZ',
     routeType: 'mixed',
     waypointCityIds: [
-      'ZA-BLOEMFONTEIN',  // ~130 km — 司法首都
-      'ZA-COLESBERG',     // ~210 km — N1の宿場
-      'ZA-RICHMOND',      // ~135 km — 大カルー
-      'ZA-BEAUFORTWEST',  // ~165 km — カルーの中心
-      'ZA-LAINGSBURG',    // ~185 km
-      'ZA-WORCESTER',     // ~140 km — ワインの谷
-      'ZA-PAARL',         // ~45 km — ワイン産地
-      'ZA-CAPETOWN',      // ~55 km — 喜望峰の都市
-      // Cape Town → Luanda ~2,800 km (大西洋・ナミブ海岸、道なし=直線)
+      'TZ-ZANZIBAR', // ザンジバル
+      'TZ-DARESSALAAM', // ダルエスサラーム
+      'TZ-MOROGORO', // モロゴロ
     ],
-    // [0=Maseru, 1=Bloemfontein, 2=Colesberg, 3=Richmond, 4=Beaufort West,
-    //  5=Laingsburg, 6=Worcester, 7=Paarl, 8=Cape Town, 9=Luanda]
-    // 8→9 is the long Atlantic/Namib-coast hop with no road.
-    seaSegments: [[8, 9]],
-    notes: 'マセル→ブルームフォンテーン→コールズバーグ→リッチモンド→ボーフォートウェスト→レインズバーグ→ウースター→パール→ケープタウン→[~2,800km 大西洋岸]→ルアンダ',
-  },
-
-  // Luanda → Kinshasa up the Angolan coast (N'zeto → Soyo at the Congo
-  // mouth), across into DRC at Matadi, then up to Kinshasa.
-  {
-    fromCapitalId: 'AO',
-    toCapitalId: 'CD',
-    routeType: 'land',
-    waypointCityIds: [
-      'AO-NZETO',    // ~185 km — 海岸の町
-      'AO-SOYO',     // ~135 km — コンゴ川河口の石油の町
-      'CD-MATADI',   // ~125 km, AO-CD border — コンゴ川の港
-      'CD-KISANTU',  // ~200 km — 植物園の町
-      // Kisantu → Kinshasa ~80 km
-    ],
-    notes: 'ルアンダ→ンゼト→ソヨ→[国境]→マタディ→キサントゥ→キンシャサ',
-  },
-
-  // DRC → Republic of Congo — just a ferry across the Congo River.
-  {
-    fromCapitalId: 'CD',
-    toCapitalId: 'CG',
-    routeType: 'mixed',
-    seaSegments: [[0, 1]], // Congo River crossing (~10 km)
-    notes: 'キンシャサ→[コンゴ川フェリー ~10km]→ブラザビル',
-  },
-
-  // Brazzaville → Libreville via the RN1 (Mindouli → Loutété → Dolisie),
-  // then NW into Gabon (Tchibanga → Mouila → Lambaréné). The
-  // Dolisie→Tchibanga border stretch (~240 km) is dense forest with no
-  // town.
-  {
-    fromCapitalId: 'CG',
-    toCapitalId: 'GA',
-    routeType: 'land',
-    waypointCityIds: [
-      'CG-MINDOULI',   // ~90 km — プール県
-      'CG-LOUTETE',    // ~90 km — セメント工業
-      'CG-DOLISIE',    // ~105 km — 第三の都市
-      'GA-TCHIBANGA',  // ~240 km, CG-GA border (森林 leg)
-      'GA-NDENDE',     // ~65 km — ニャンガ州
-      'GA-MOUILA',     // ~70 km — ングニエ州都
-      'GA-LAMBARENE',  // ~160 km — シュバイツァーの町
-      'GA-BIFOUN',     // ~45 km
-      'GA-KANGO',      // ~60 km
-      // Kango → Libreville ~80 km
-    ],
-    notes: 'ブラザビル→ミンドゥリ→ルテテ→ドリジー→[国境・森林]→チバンガ→ンデンデ→ムイラ→ランバレネ→ビフン→カンゴ→リーブルヴィル',
-  },
-
-  // Gabon → Equatorial Guinea — Bioko Island sea hop.
-  {
-    fromCapitalId: 'GA',
-    toCapitalId: 'GQ',
-    routeType: 'mixed',
-    seaSegments: [[0, 1]], // Atlantic to Bioko Island
-    notes: 'リーブルヴィル→[ギニア湾 ~280km]→マラボ',
-  },
-
-  // GQ → Cameroon — back to mainland.
-  {
-    fromCapitalId: 'GQ',
-    toCapitalId: 'CM',
-    routeType: 'mixed',
-    waypointCityIds: ['CM-DOUALA'],
-    seaSegments: [[0, 1]], // Bioko → Douala sea
-    notes: 'マラボ→[ギニア湾]→ドゥアラ→ヤウンデ',
-  },
-
-  // Yaoundé → Bangui via the eastern Cameroon forest road (Ayos →
-  // Abong-Mbang → Bertoua → Batouri), crossing into CAR at Berbérati.
-  {
-    fromCapitalId: 'CM',
-    toCapitalId: 'CF',
-    routeType: 'land',
-    waypointCityIds: [
-      'CM-AYOS',        // ~115 km — ニョン川
-      'CM-ABONGMBANG',  // ~75 km — 上ニョン
-      'CM-BERTOUA',     // ~85 km — 東部州都
-      'CM-BATOURI',     // ~80 km — 金鉱とカカオ
-      'CF-BERBERATI',   // ~160 km, CM-CF border — CAR西部
-      'CF-CARNOT',      // ~75 km
-      'CF-BODA',        // ~190 km
-      'CF-MBAIKI',      // ~75 km — ロバイエの林業
-      // Mbaïki → Bangui ~90 km
-    ],
-    notes: 'ヤウンデ→アヨス→アボン・ンバン→ベルトゥア→バトゥリ→[国境]→ベルベラティ→カルノ→ボダ→ンバイキ→バンギ',
-  },
-
-  // Bangui → Abuja the long way around through Cameroon: west to Bouar,
-  // cross to Garoua-Boulaï, up the Adamawa plateau (Ngaoundéré → Garoua),
-  // into Nigeria at Yola, then across the NE (Gombe → Bauchi → Jos) to
-  // Abuja.
-  {
-    fromCapitalId: 'CF',
-    toCapitalId: 'NG',
-    routeType: 'land',
-    waypointCityIds: [
-      'CF-BOSSEMBELE',    // ~140 km from Bangui
-      'CF-YALOKE',        // ~60 km
-      'CF-BOUAR',         // ~180 km — 巨石遺跡の町
-      'CM-GAROUABOULAI',  // ~115 km, CF-CM border
-      'CM-MEIGANGA',      // ~75 km — アダマワ高原
-      'CM-NGAOUNDERE',    // ~125 km — 高原鉄道の終点
-      'CM-GAROUA',        // ~220 km — ベヌエ川 (高原降下)
-      'NG-YOLA',          // ~100 km, CM-NG border — アダマワ州都
-      'NG-NUMAN',         // ~60 km — ベヌエ・ゴンゴラ合流
-      'NG-GOMBE',         // ~130 km — 北東部州都
-      'NG-BAUCHI',        // ~145 km — ヤンカリの玄関
-      'NG-JOS',           // ~110 km — 高原都市
-      'NG-AKWANGA',       // ~125 km — ナサラワ
-      // Akwanga → Abuja ~100 km
-    ],
-    notes: 'バンギ→ボッセンベレ→ヤロケ→ブアール→[国境]→ガルア・ブライ→メイガンガ→ンガウンデレ→ガルア→[国境]→ヨラ→ヌマン→ゴンベ→バウチ→ジョス→アクワンガ→アブジャ',
-  },
-
-  {
-    fromCapitalId: 'NG',
-    toCapitalId: 'BJ',
-    routeType: 'land',
-    waypointCityIds: [
-      'NG-LOKOJA',     // ~165 km from Abuja — 二大河の合流
-      'NG-EGBE',       // ~140 km — コギ州南西
-      'NG-ILORIN',     // ~115 km — クワラ州都
-      'NG-OGBOMOSHO',  // ~50 km — ヨルバの商都
-      'NG-IBADAN',     // ~90 km
-      'NG-LAGOS',      // ~115 km
-      // Lagos → Porto-Novo ~85 km, NG-BJ border
-    ],
-    notes: 'アブジャ→ロコジャ→エグベ→イロリン→オグボモショ→イバダン→ラゴス→[国境]→ポルトノボ',
-  },
-
-  {
-    fromCapitalId: 'BJ',
-    toCapitalId: 'TG',
-    routeType: 'land',
-    notes: 'ポルトノボ→[国境 ~140km]→ロメ',
-  },
-
-  {
-    fromCapitalId: 'TG',
-    toCapitalId: 'GH',
-    routeType: 'land',
-    notes: 'ロメ→[国境 ~190km]→アクラ',
-  },
-
-  // Accra → Yamoussoukro via Kumasi, then down to the coast and west
-  // along it (Cape Coast → Takoradi → Elubo border → Aboisso → Abidjan).
-  {
-    fromCapitalId: 'GH',
-    toCapitalId: 'CI',
-    routeType: 'land',
-    waypointCityIds: [
-      'GH-KUMASI',      // ~200 km — アシャンティの古都
-      'GH-CAPECOAST',   // ~180 km — 奴隷貿易の城塞
-      'GH-TAKORADI',    // ~60 km — 西部の港
-      'GH-ELUBO',       // ~120 km, GH-CI border — タノ川
-      'CI-ABOISSO',     // ~60 km
-      'CI-ABIDJAN',     // ~90 km — 経済の中心
-      // Abidjan → Yamoussoukro ~215 km
-    ],
-    notes: 'アクラ→クマシ→ケープコースト→タコラディ→[国境]→エルボ→アボワッソ→アビジャン→ヤムスクロ',
-  },
-
-  // Yamoussoukro → Ouagadougou north via Bouaké → Ferkessédougou →
-  // Ouangolodougou border → Banfora → Bobo-Dioulasso → Koudougou.
-  {
-    fromCapitalId: 'CI',
-    toCapitalId: 'BF',
-    routeType: 'land',
-    waypointCityIds: [
-      'CI-BOUAKE',          // ~100 km — 第二の都市
-      'CI-FERKESSEDOUGOU',  // ~210 km — 北部の鉄道分岐
-      'CI-OUANGOLO',        // ~40 km, near CI-BF border
-      'BF-BANFORA',         // ~85 km — カスケード
-      'BF-BOBODIOULASSO',   // ~80 km — 第二の都市
-      'BF-HOUNDE',          // ~90 km — 綿花地帯
-      'BF-BOROMO',          // ~70 km
-      'BF-KOUDOUGOU',       // ~85 km — 第三の都市
-      // Koudougou → Ouagadougou ~90 km
-    ],
-    notes: 'ヤムスクロ→ブアケ→フェルケセドゥグ→ワンゴロドゥグ→[国境]→バンフォラ→ボボ・ディウラッソ→ウンデ→ボロモ→クドゥグ→ワガドゥグー',
-  },
-
-  // Ouagadougou → Monrovia SW through Burkina (Koudougou → Bobo →
-  // Banfora) then down the western Côte d'Ivoire highlands (Odienné →
-  // Touba → Man → Danané) into Guinée Forestière (Nzérékoré) and Liberia
-  // (Ganta → Gbarnga → Kakata).
-  {
-    fromCapitalId: 'BF',
-    toCapitalId: 'LR',
-    routeType: 'land',
-    // Koudougou/Boromo/Houndé/Bobo-Dioulasso/Banfora/Ferkessédougou already
-    // walked on CI→BF (arriving Ouagadougou via the same corridor);
-    // re-listing them here overwrote their km. Directions still draws the
-    // real road back down that corridor toward Boundiali.
-    waypointCityIds: [
-      'CI-BOUNDIALI',       // ~140 km
-      'CI-ODIENNE',         // ~120 km — 北西部
-      'CI-TOUBA',           // ~135 km
-      'CI-MAN',             // ~100 km — 西部の山地
-      'CI-DANANE',          // ~70 km
-      'GN-NZEREKORE',       // ~90 km, CI-GN border — ギニア森林地帯
-      'LR-GANTA',           // ~55 km, GN-LR border
-      'LR-GBARNGA',         // ~60 km
-      'LR-KAKATA',          // ~110 km
-      // Kakata → Monrovia ~50 km
-    ],
-    notes: 'ワガドゥグー→クドゥグ→ボロモ→ウンデ→ボボ・ディウラッソ→バンフォラ→[国境]→フェルケセドゥグ→ブンジアリ→オジエンネ→トゥバ→マン→ダナネ→[国境]→ンゼレコレ→[国境]→ガンタ→グバルンガ→カカタ→モンロビア',
-  },
-
-  // Monrovia → Freetown via Tubmanburg → the Mano River border at Zimmi
-  // → Pujehun → Bo → Moyamba.
-  {
-    fromCapitalId: 'LR',
-    toCapitalId: 'SL',
-    routeType: 'land',
-    waypointCityIds: [
-      'LR-TUBMANBURG',  // ~65 km — ボミの旧鉄鉱山
-      'SL-ZIMMI',       // ~75 km, LR-SL border — マノ川
-      'SL-PUJEHUN',     // ~45 km
-      'SL-BO',          // ~70 km — 第二の都市
-      'SL-MOYAMBA',     // ~80 km
-      // Moyamba → Freetown ~95 km
-    ],
-    notes: 'モンロビア→タブマンバーグ→[国境・マノ川]→ジミ→プジェフン→ボー→モヤンバ→フリータウン',
-  },
-
-  {
-    fromCapitalId: 'SL',
-    toCapitalId: 'GN',
-    routeType: 'land',
-    notes: 'フリータウン→[国境 ~330km]→コナクリ',
-  },
-
-  // Conakry → Bissau up the coast (Boffa → Boké), crossing into
-  // Guinea-Bissau at Québo, then Gabú → Bafatá.
-  {
-    fromCapitalId: 'GN',
-    toCapitalId: 'GW',
-    routeType: 'land',
-    waypointCityIds: [
-      'GN-BOFFA',  // ~75 km — リオ・ポンゴ
-      'GN-BOKE',   // ~90 km — ボーキサイトの町
-      'GN-QUEBO',  // ~85 km, GN-GW border
-      'GW-GABU',   // ~135 km — 東部の交易都市
-      'GW-BAFATA', // ~50 km — ジェバ川
-      // Bafatá → Bissau ~70 km
-    ],
-    notes: 'コナクリ→ボファ→ボケ→[国境]→ケボ→ガブ→バファタ→ビサウ',
-  },
-
-  {
-    fromCapitalId: 'GW',
-    toCapitalId: 'GM',
-    routeType: 'land',
-    notes: 'ビサウ→[セネガル経由 ~430km]→バンジュール',
-  },
-
-  {
-    fromCapitalId: 'GM',
-    toCapitalId: 'SN',
-    routeType: 'land',
-    notes: 'バンジュール→[国境 ~310km]→ダカール',
-  },
-
-  // Senegal → Cape Verde — Atlantic ferry.
-  {
-    fromCapitalId: 'SN',
-    toCapitalId: 'CV',
-    routeType: 'mixed',
-    seaSegments: [[0, 1]],
-    notes: 'ダカール→[大西洋 ~620km]→プライア',
-  },
-
-  // Cape Verde → São Tomé — Atlantic crossing (CV-MINDELO already
-  // appears as the anchor on the ST→RU jump in batch 3).
-  {
-    fromCapitalId: 'CV',
-    toCapitalId: 'ST',
-    routeType: 'mixed',
-    waypointCityIds: ['CV-MINDELO'],
     seaSegments: [[0, 1], [1, 2]],
-    notes: 'プライア→ミンデロ→[ギニア湾 ~3000km]→サントメ',
+    notes: 'モロニ→[海路]→ザンジバル→[海路]→ダルエスサラーム→モロゴロ→ドドマ',
+  },
+
+  {
+    fromCapitalId: 'TZ',
+    toCapitalId: 'BI',
+    routeType: 'land',
+    waypointCityIds: [
+      'TZ-MANYONI', // マニョニ
+      'TZ-SINGIDA', // シンギダ
+      'TZ-NZEGA', // ンゼガ
+      'TZ-TABORA', // タボラ
+      'TZ-KALIUA', // カリウア
+      'TZ-NGURUKA', // ングルカ
+      'TZ-UVINZA', // ウヴィンザ
+      'TZ-KIGOMA', // キゴマ
+    ],
+    notes: 'ドドマ→マニョニ→シンギダ→ンゼガ→タボラ→カリウア→ングルカ→ウヴィンザ→キゴマ→[国境]→ギテガ',
+  },
+
+  {
+    fromCapitalId: 'BI',
+    toCapitalId: 'RW',
+    routeType: 'land',
+    notes: 'ブジュンブラ→[国境 ~250km]→キガリ',
+  },
+
+  {
+    fromCapitalId: 'RW',
+    toCapitalId: 'SS',
+    routeType: 'land',
+    waypointCityIds: [
+      'UG-KABALE', // カバレ
+      'UG-MBARARA', // ムバララ
+      'UG-FORTPORTAL', // フォートポータル
+      'UG-HOIMA', // ホイマ
+      'UG-MASINDI', // マシンディ
+      'UG-PAKWACH', // パクワチ
+      'UG-ARUA', // アルア
+      'SS-YEI', // イェイ
+    ],
+    notes: 'キガリ→カバレ→ムバララ→フォートポータル→ホイマ→マシンディ→パクワチ→アルア→イェイ→ジュバ',
+  },
+
+  {
+    fromCapitalId: 'SS',
+    toCapitalId: 'UG',
+    routeType: 'land',
+    waypointCityIds: [
+      'SS-NIMULE', // ニムレ
+      'UG-GULU', // グル
+      'UG-KIRYANDONGO', // キリャンドンゴ
+      'UG-LUWERO', // ルウェロ
+    ],
+    notes: 'ジュバ→ニムレ→グル→キリャンドンゴ→ルウェロ→カンパラ',
+  },
+
+  {
+    fromCapitalId: 'UG',
+    toCapitalId: 'KE',
+    routeType: 'land',
+    waypointCityIds: [
+      'UG-JINJA', // ジンジャ
+      'KE-WEBUYE', // ウェブイエ
+      'KE-ELDORET', // エルドレット
+      'KE-NAKURU', // ナクル
+    ],
+    notes: 'カンパラ→ジンジャ→[国境]→ウェブイエ→エルドレット→ナクル→ナイロビ',
+  },
+
+  {
+    fromCapitalId: 'KE',
+    toCapitalId: 'SO',
+    routeType: 'land',
+    waypointCityIds: [
+      'KE-THIKA', // ティカ
+      'KE-MWINGI', // ムウィンギ
+      'KE-GARISSA', // ガリッサ
+      'SO-KISMAYO', // キスマヨ
+      'SO-BARAWE', // バラウェ
+    ],
+    notes: 'ナイロビ→ティカ→ムウィンギ→ガリッサ→[国境・ソマリア南部]→キスマヨ→バラウェ→モガディシュ',
+  },
+
+  {
+    fromCapitalId: 'SO',
+    toCapitalId: 'ET',
+    routeType: 'land',
+    waypointCityIds: [
+      'SO-BELETWEYNE', // ベレドウェイン
+      'ET-GODE', // ゴデ
+      'ET-KEBRIDEHAR', // ケブリ・ダハル
+      'ET-DEGEHABUR', // デゲハブール
+      'ET-JIJIGA', // ジジガ
+      'ET-HARAR', // ハラール
+      'ET-DIREDAWA', // ディレダワ
+      'ET-MIESO', // ミエソ
+      'ET-AWASH', // アワッシュ
+      'ET-ADAMA', // アダマ
+    ],
+    notes: 'モガディシュ→ベレドウェイン→[国境・オガデン]→ゴデ→ケブリダハル→デゲハブール→ジジガ→ハラール→ディレダワ→ミエソ→アワッシュ→アダマ→アディスアベバ',
+  },
+
+  {
+    fromCapitalId: 'ET',
+    toCapitalId: 'DJ',
+    routeType: 'land',
+    waypointCityIds: [
+      'ET-DEBREBIRHAN', // デブレ・ブルハン
+      'ET-KOMBOLCHA', // コンボルチャ
+      'ET-MILLE', // ミレ
+      'ET-SEMERA', // セメラ
+      'DJ-DIKHIL', // ディキル
+    ],
+    notes: 'アディスアベバ→デブレ・ブルハン→コンボルチャ→[アファール低地]→ミレ→セメラ→[国境]→ディキル→ジブチ',
+  },
+
+  {
+    fromCapitalId: 'DJ',
+    toCapitalId: 'ER',
+    // ジブチ⇄エリトリア国境は閉鎖。Google は エチオピア経由の大回り(~2,000km)を返すので沿岸を直線で結ぶ。アッサブ→ティオ→マッサワ(ダナキル沿岸)も Google に道が無く大回りになるため直線。道路で引くのはマッサワ→アスマラだけ。
+    routeType: 'mixed',
+    seaSegments: [[0, 1], [1, 2], [2, 3]],
+    waypointCityIds: [
+      'ER-ASSAB', // アッサブ
+      'ER-TIO', // ティオ
+      'ER-MASSAWA', // マッサワ
+    ],
+    notes: 'ジブチ→[国境閉鎖・沿岸直行]→アッサブ→[ダナキル砂漠・直行]→ティオ→[沿岸・直行]→マッサワ→アスマラ',
+  },
+
+  {
+    fromCapitalId: 'ER',
+    toCapitalId: 'SD',
+    routeType: 'land',
+    waypointCityIds: [
+      'ER-KEREN', // ケレン
+      'ER-AGORDAT', // アゴルダット
+      'ER-TESSENEI', // テセネイ
+      'SD-KASSALA', // カッサラ
+      'SD-GEDAREF', // ガダーリフ
+      'SD-WADMADANI', // ワド・マダニ
+    ],
+    notes: 'アスマラ→ケレン→アゴルダット→テセネイ→カッサラ→ガダーリフ→ワド・マダニ→ハルツーム',
+  },
+
+  {
+    fromCapitalId: 'SD',
+    toCapitalId: 'RU',
+    routeType: 'mixed',
+    waypointCityIds: [
+      'SD-SHENDI', // シェンディ
+      'SD-ATBARA', // アトバラ
+      'SD-KARIMA', // カリマ
+      'SD-DONGOLA', // ドンゴラ
+      'SD-WADIHALFA', // ワディ・ハルファ
+    ],
+    seaSegments: [[5, 6]],
+    notes: 'ハルツーム→シェンディ→アトバラ→カリマ→ドンゴラ→ワディ・ハルファ→[~3,800km 中東・欧州上空]→モスクワ',
   },
 ];
 
