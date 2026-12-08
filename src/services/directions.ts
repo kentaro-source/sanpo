@@ -32,6 +32,76 @@ interface Cache {
   [key: string]: CacheEntry;
 }
 
+/**
+ * Detour guard. When Google cannot cross a border on foot it does not fail —
+ * it returns an absurd way round instead (observed: ビル・ガンドゥス→ヌアディブー,
+ * 71 km apart, came back as a 9,422 km WALKING route via Algeria/Niger/Mali and
+ * was drawn as a huge loop across the Sahara). Such a path is worse than the
+ * straight-line fallback, so treat it as a failure.
+ *
+ * Threshold from the shipped geometry (232 entries, 2026-12-08): genuine
+ * winding roads stay ≤ ~2.9× the straight line through the stops; the two
+ * detours found were 3.1× (+1,400 km) and 8.5× (+1,114 km). The absolute
+ * margin keeps short mountain legs (20 km → 60 km) from tripping it.
+ */
+const DETOUR_RATIO = 3;
+const DETOUR_EXCESS_KM = 200;
+
+function haversineKm(a: google.maps.LatLngLiteral, b: google.maps.LatLngLiteral): number {
+  const R = 6371;
+  const r = Math.PI / 180;
+  const h =
+    Math.sin(((b.lat - a.lat) * r) / 2) ** 2 +
+    Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lng - a.lng) * r) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+function pathKm(pts: google.maps.LatLngLiteral[]): number {
+  let km = 0;
+  for (let i = 1; i < pts.length; i += 1) km += haversineKm(pts[i - 1], pts[i]);
+  return km;
+}
+
+export function isDetour(
+  stops: google.maps.LatLngLiteral[],
+  path: google.maps.LatLngLiteral[],
+): boolean {
+  const direct = pathKm(stops);
+  const road = pathKm(path);
+  return road > direct * DETOUR_RATIO && road - direct > DETOUR_EXCESS_KM;
+}
+
+/** Stops encoded in a cache key ("lat,lng|lat,lng|…"). */
+function stopsFromKey(key: string): google.maps.LatLngLiteral[] {
+  return key.split('|').map((s) => {
+    const [lat, lng] = s.split(',').map(Number);
+    return { lat, lng };
+  });
+}
+
+/**
+ * Replace cached detour paths (written before the guard existed — the
+ * Sahara loop above was sitting in the device cache) with a negative entry,
+ * so they draw as a straight line and are not re-fetched for FAIL_TTL_MS.
+ * Derived cache data only; no game progress is touched.
+ */
+function dropCachedDetours(cache: Cache): void {
+  let changed = false;
+  for (const [k, v] of Object.entries(cache)) {
+    if (v && v.path && isDetour(stopsFromKey(k), v.path)) {
+      cache[k] = { path: null, timestamp: Date.now() };
+      changed = true;
+    }
+  }
+  if (changed) {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+    } catch {
+      // In-memory copy is already fixed; persisting can retry next launch.
+    }
+  }
+}
+
 // In-memory mirror of the on-disk cache. Re-parsing the localStorage
 // JSON on every getRoadPolyline / getCachedPolyline call is expensive
 // once the cache grows past a few hundred KB; load once and keep it.
@@ -53,6 +123,7 @@ function loadCache(): Cache {
     const raw = localStorage.getItem(CACHE_KEY);
     memCache = raw ? (JSON.parse(raw) as Cache) : {};
     purgeLegacyEntriesOnce(memCache);
+    dropCachedDetours(memCache);
   } catch {
     memCache = {};
   }
@@ -248,6 +319,8 @@ export function registerPrecomputedPaths(entries: Record<string, string>): void 
  * should have been fully served from the bundle).
  */
 const decodedPrecomputed = new Map<string, google.maps.LatLngLiteral[]>();
+/** Shipped entries rejected by the detour guard (→ straight line, no live call). */
+const precomputedDetours = new Set<string>();
 
 function takePrecomputed(cacheKey: string): google.maps.LatLngLiteral[] | null {
   const already = decodedPrecomputed.get(cacheKey);
@@ -256,6 +329,12 @@ function takePrecomputed(cacheKey: string): google.maps.LatLngLiteral[] | null {
   if (!enc) return null;
   const path = decodePath(enc);
   if (path.length < 2) return null;
+  // A shipped detour (OM→YE: 149 km leg stored as 1,263 km) is a known-bad
+  // path: report it as "no road" rather than drawing it.
+  if (isDetour(stopsFromKey(cacheKey), path)) {
+    precomputedDetours.add(cacheKey);
+    return null;
+  }
   decodedPrecomputed.set(cacheKey, path);
   return path;
 }
@@ -326,6 +405,9 @@ export function getRoadPolyline(
   // Shipped geometry — no network, no quota.
   const pre = takePrecomputed(cacheKey);
   if (pre) return Promise.resolve(pre);
+  // Shipped but a detour: Google's answer for this leg is already known to be
+  // useless, so don't spend a live request to get the same detour back.
+  if (precomputedDetours.has(cacheKey)) return Promise.resolve(null);
 
   const existing = inFlight.get(cacheKey);
   if (existing) return existing;
@@ -351,6 +433,10 @@ const PERMANENT_FAIL_STATUSES = new Set([
   'MAX_WAYPOINTS_EXCEEDED',
   'MAX_ROUTE_LENGTH_EXCEEDED',
   'INVALID_REQUEST',
+  // Our own status: Google answered with an absurd way round (isDetour).
+  // Its routing doesn't change day to day, so this is as permanent as
+  // ZERO_RESULTS.
+  'DETOUR',
 ]);
 
 async function fetchRoadPolyline(
@@ -395,6 +481,10 @@ async function fetchRoadPolyline(
             path.push({ lat: point.lat(), lng: point.lng() });
           }
         }
+      }
+      if (isDetour([origin, ...waypoints, destination], path)) {
+        console.warn(`Directions ${travelMode} rejected: detour`);
+        return { path: null, status: 'DETOUR' };
       }
       return { path, status: 'OK' };
     } catch (e) {
